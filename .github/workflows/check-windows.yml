@@ -1,0 +1,82 @@
+name: Reproduce Windows lab build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    if: github.repository_id == '1515964033' && github.actor_id == '107546638' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: f762823653598ee8f1d614bc1bbfa8c5f7df55e7
+          submodules: true
+          persist-credentials: false
+      - name: Compare both Windows builds against the four tested programs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = f762823653598ee8f1d614bc1bbfa8c5f7df55e7
+          test "$(git -C rules/yara rev-parse HEAD)" = 8b198c95f9c03514aa286a28f3120341abca7335
+          rustup toolchain install 1.93.1 --profile minimal --no-self-update
+          export RUSTUP_TOOLCHAIN=1.93.1
+          export ARCHIVES="$RUNNER_TEMP/archives"
+          export TMPDIR="$RUNNER_TEMP"
+          mkdir "$ARCHIVES"
+          while read -r sha file; do
+            curl -fsSL --retry 3 "https://static.rust-lang.org/dist/2026-02-12/$file" -o "$ARCHIVES/$file"
+            echo "$sha  $ARCHIVES/$file" | sha256sum -c -
+          done < docs/toolchain.sha256
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.4/LLVM-23.1.4-Linux-X64.tar.zst -o llvm.tar.zst
+          echo 'efdd1dbd089b99bfcfcde7b8eb1236163f2e88df5a981cca4f783ec9cb5e0378  llvm.tar.zst' | sha256sum -c -
+          mkdir llvm
+          tar --zstd -xf llvm.tar.zst --strip-components=1 -C llvm --wildcards '*/bin/lld' '*/bin/llvm-objcopy' '*/bin/llvm-ar'
+          ln -sf lld llvm/bin/ld.lld
+          ln -sf llvm-ar llvm/bin/llvm-dlltool
+          export PATH="$RUNNER_TEMP/llvm/bin:$PATH"
+          ld.lld --version
+          cd "$GITHUB_WORKSPACE"
+          set -euo pipefail
+          export RUST_BIN="$(dirname "$(rustup which --toolchain 1.93.1 rustc)")"
+          export PATH="$RUST_BIN:$PATH"
+          export WIN_LLD="$(command -v ld.lld)"
+          export WIN_DLLTOOL="$(command -v llvm-dlltool)"
+          export WIN_OBJCOPY="$(command -v llvm-objcopy)"
+          sums="$PWD/docs/toolchain.sha256"
+          (cd "$ARCHIVES" && sha256sum -c "$sums")
+          for t in x86_64-pc-windows-gnu i686-pc-windows-gnu; do
+            out="$PWD/target/sysroot/$t"
+            mkdir -p "$(dirname "$out")"
+            mkdir "$out"
+            for part in rust-std rust-mingw; do
+              tar -xJf "$ARCHIVES/$part-1.93.1-$t.tar.xz" -C "$out" \
+                --strip-components=2 --wildcards '*/rust-*/lib/*'
+            done
+          done
+          cargo fetch --locked
+          for arch in x64 x86; do
+            target=x86_64-pc-windows-gnu
+            linker="$WIN_LLD"
+            extra=""
+            if [[ "$arch" = x86 ]]; then
+              target=i686-pc-windows-gnu
+              linker="$PWD/dev/link-x86.sh"
+              extra=" -C link-arg=--major-os-version=5 -C link-arg=--minor-os-version=1"
+              extra+=" -C link-arg=--major-subsystem-version=5 -C link-arg=--minor-subsystem-version=1"
+            fi
+            export WIN_SYSROOT="$PWD/target/sysroot/$target"
+            prefix=CARGO_TARGET_$(tr a-z- A-Z_ <<< "$target")
+            registry="${CARGO_HOME:-$HOME/.cargo}/registry/src"
+            flags="--sysroot=$WIN_SYSROOT -C linker-flavor=ld.lld -C link-self-contained=yes"
+            flags+=" -C dlltool=$WIN_DLLTOOL -C link-arg=--no-insert-timestamp"
+            flags+=" --remap-path-prefix=$registry=/cargo --remap-path-prefix=$PWD=/difiro"
+            export "${prefix}_LINKER=$linker" "${prefix}_RUSTFLAGS=$flags$extra"
+            cargo build --target "$target" --release --locked --offline --features windows-gui --bins
+            mkdir -p "target/unsigned/$arch"
+            cp "target/$target/release/"difiro{,-gui}.exe "target/unsigned/$arch/"
+          done
+          (cd target/unsigned && sha256sum -c ../../docs/unsigned.sha256)
