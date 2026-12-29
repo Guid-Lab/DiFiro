@@ -1,6 +1,11 @@
 name: DiFiro 1.0.0 Windows signatures
 on:
   workflow_call:
+    secrets:
+      DIFIRO_CLIENT_ID:
+        required: true
+      DIFIRO_TENANT_ID:
+        required: true
     inputs:
       mode:
         type: string
@@ -28,10 +33,14 @@ jobs:
     steps:
       - name: Enforce run and release scope
         env:
+          AZURE_CLIENT_ID: ${{ secrets.DIFIRO_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.DIFIRO_TENANT_ID }}
           MODE: ${{ inputs.mode }}
           APPROVED_RUN: ${{ vars.DIFIRO_APPROVED_RUN }}
         run: |
           set -euo pipefail
+          uuid='^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$'
+          [[ "$AZURE_CLIENT_ID" =~ $uuid && "$AZURE_TENANT_ID" =~ $uuid ]]
           case "$MODE" in
             check) test -z "$APPROVED_RUN" ;;
             sign) test "$APPROVED_RUN" = "$GITHUB_RUN_ID" ;;
@@ -61,10 +70,12 @@ jobs:
           curl -fsSL --retry 2 -o jsign.jar https://github.com/ebourg/jsign/releases/download/7.6/jsign-7.6.jar
           echo '6cf58aa080e7ff82656f320cff8d4a3bff30408df8766806dcba3740dd839fa5  jsign.jar' | sha256sum -c -
       - name: Authenticate the isolated DiFiro identity
+        env:
+          AZURE_CORE_OUTPUT: none
         uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e
         with:
-          tenant-id: ${{ vars.DIFIRO_TENANT_ID }}
-          client-id: ${{ vars.DIFIRO_CLIENT_ID }}
+          tenant-id: ${{ secrets.DIFIRO_TENANT_ID }}
+          client-id: ${{ secrets.DIFIRO_CLIENT_ID }}
           allow-no-subscriptions: true
           audience: api://AzureADTokenExchange
       - name: Check that Entra accepted the federated identity
