@@ -1,4 +1,4 @@
-name: Check release identity without signing
+name: Check DiFiro access to Azure (no signing)
 on:
   workflow_dispatch:
 permissions: {}
@@ -8,6 +8,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: Guid-Lab/DiFiro/.github/workflows/sign-windows.yml@44c8a8eb119a74805fd9fa745c9bcf49ac22bf46
+    uses: Guid-Lab/DiFiro/.github/workflows/sign-windows.yml@708277d418a0418ba395c279e0ad31b04fe18155
     with:
       mode: check

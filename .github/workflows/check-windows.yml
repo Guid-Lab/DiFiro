@@ -1,9 +1,9 @@
-name: Reproduce Windows lab build
+name: DiFiro 1.0.0 for Windows
 on:
   workflow_dispatch:
     inputs:
       request_signature:
-        description: Request a separate review for lab.375 signing after the build matches
+        description: Request a separate review for 1.0.0 signing after the build matches
         type: boolean
         default: false
 permissions:
@@ -17,14 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: f762823653598ee8f1d614bc1bbfa8c5f7df55e7
+          ref: 1860f1418c175a46fe41551f7102fcff1d8d456e
           submodules: true
           persist-credentials: false
-      - name: Compare both Windows builds against the four tested programs
+      - name: Compare the four Windows executables with the release candidate
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = f762823653598ee8f1d614bc1bbfa8c5f7df55e7
+          test "$(git rev-parse HEAD)" = 1860f1418c175a46fe41551f7102fcff1d8d456e
           test "$(git -C rules/yara rev-parse HEAD)" = 8b198c95f9c03514aa286a28f3120341abca7335
           rustup toolchain install 1.93.1 --profile minimal --no-self-update
           export RUSTUP_TOOLCHAIN=1.93.1
@@ -90,7 +90,7 @@ jobs:
         if: inputs.request_signature && github.run_attempt == '1'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: lab375-signing-input
+          name: v100-signing-input
           path: target/unsigned/
           retention-days: 1
           if-no-files-found: error
@@ -101,7 +101,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: Guid-Lab/DiFiro/.github/workflows/sign-windows.yml@44c8a8eb119a74805fd9fa745c9bcf49ac22bf46
+    uses: Guid-Lab/DiFiro/.github/workflows/sign-windows.yml@708277d418a0418ba395c279e0ad31b04fe18155
     with:
       mode: sign
 
@@ -114,7 +114,7 @@ jobs:
       - name: Download this run's signed programs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: lab375-signed
+          name: v100-signed
           path: programs
           digest-mismatch: error
       - name: Check embedded Windows signatures without running the binaries
@@ -166,7 +166,7 @@ jobs:
       - name: Retain the verification record
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: lab375-verification
+          name: v100-verification
           path: verification.csv
           retention-days: 1
           if-no-files-found: error
