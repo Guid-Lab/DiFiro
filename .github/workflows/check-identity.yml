@@ -1,0 +1,13 @@
+name: Check release identity without signing
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    if: github.repository_id == '1515964033' && github.actor_id == '107546638' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
+    uses: Guid-Lab/DiFiro/.github/workflows/sign-windows.yml@44c8a8eb119a74805fd9fa745c9bcf49ac22bf46
+    with:
+      mode: check
