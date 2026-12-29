@@ -1,6 +1,6 @@
 # Build the Windows executables
 
-This guide covers lab.375 on an x86-64 Linux build host. Both targets produce Windows binaries. Run the programs only in an isolated Windows lab with synthetic data.
+This guide covers 1.0.0 on an x86-64 Linux build host. Both targets produce Windows binaries. Run the programs only in an isolated Windows lab with synthetic data.
 
 ## Get the source
 

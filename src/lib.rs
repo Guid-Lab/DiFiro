@@ -93,7 +93,7 @@ use storage::{read, write_new};
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 // Reviewed releases only. A version bump must preserve its predecessor.
 // The ordinal controls the exact historical schema and report capabilities.
-const LAB_VERSIONS: &[&str] = &[
+const RELEASE_VERSIONS: &[&str] = &[
     "0.1.0-lab.1",
     "0.1.0-lab.2",
     "0.1.0-lab.3",
@@ -469,6 +469,7 @@ const LAB_VERSIONS: &[&str] = &[
     "0.1.0-lab.373",
     "0.1.0-lab.374",
     "0.1.0-lab.375",
+    "1.0.0",
 ];
 /// First revision with the current report pages. The page of an older report is
 /// checked against its recorded SHA-256 and is not drawn again.
@@ -476,7 +477,7 @@ const CURRENT_PAGES: usize = 374;
 pub(crate) const PAGE_NOTE: &str = "This report was made by an older DiFiro. Its page matches the recorded SHA-256 and the record matches the evidence. The older page layout was not drawn again.";
 
 fn lab_revision(version: &str) -> Result<usize> {
-    LAB_VERSIONS
+    RELEASE_VERSIONS
         .iter()
         .position(|v| *v == version)
         .map(|i| i + 1)
@@ -485,11 +486,16 @@ fn lab_revision(version: &str) -> Result<usize> {
 
 #[test]
 fn releases_are_explicit_and_contiguous() {
-    assert_eq!(LAB_VERSIONS.last(), Some(&VERSION));
-    for n in 1..=LAB_VERSIONS.len() {
+    assert_eq!(RELEASE_VERSIONS.last(), Some(&VERSION));
+    for n in 1..=375 {
         assert_eq!(lab_revision(&format!("0.1.0-lab.{n}")).unwrap(), n);
     }
+    assert_eq!(lab_revision("1.0.0").unwrap(), 376);
     for bad in [
+        "1.0",
+        "1.0.1",
+        "1.0.0-alpha",
+        "0.1.0-lab.376",
         "0.1.0-lab.0",
         "0.1.0-lab.011",
         "0.1.0-lab.999",

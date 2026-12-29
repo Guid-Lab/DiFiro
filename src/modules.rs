@@ -172,6 +172,8 @@ impl Module for Raw {
             p.root.is_none() && p.control.is_none() && p.sha256.is_none(),
             "A copy without a reference does not accept REGF fields or a source checksum",
         )?;
+        // A 32-bit Plan cannot represent a size above RAW_MAX.
+        #[cfg(target_pointer_width = "64")]
         ensure(p.size <= RAW_MAX, "Copy size not allowed")?;
         ensure(
             crate::batch::portable(&p.source_name),

@@ -1,6 +1,6 @@
 # DiFiro operator guide
 
-**From version 0.1.0-lab.375.** For the person who collects and checks the material and does not know the program yet.
+**From version 1.0.0.** For the person who collects and checks the material and does not know the program yet.
 
 **Laboratory build.** Use this version on a lab computer with synthetic test data. The “Synthetic data only” notice describes the intended test environment. **View this system** and **Collect evidence** read actual data from the computer. The notice does not filter or anonymize that data.
 
