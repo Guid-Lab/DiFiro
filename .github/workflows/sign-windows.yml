@@ -1,4 +1,4 @@
-name: Windows signing boundary
+name: DiFiro 1.0.0 Windows signatures
 on:
   workflow_call:
     inputs:
@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   identity:
-    name: ${{ inputs.mode == 'check' && 'Check identity only (no signing)' || 'Sign four verified lab.375 files' }}
+    name: ${{ inputs.mode == 'check' && 'Check identity only (no signing)' || 'Sign four DiFiro 1.0.0 executables' }}
     if: >-
       github.repository == 'Guid-Lab/DiFiro' && github.repository_id == '1515964033' &&
       github.repository_owner_id == '107546638' && github.actor_id == '107546638' &&
@@ -41,7 +41,7 @@ jobs:
         if: inputs.mode == 'sign'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: lab375-signing-input
+          name: v100-signing-input
           path: programs
           digest-mismatch: error
       - name: Validate the exact input set and signing tool
@@ -52,10 +52,10 @@ jobs:
           test -z "$(find . ! -type d ! -type f -print)"
           test "$(find . -type f -printf x)" = xxxx
           sha256sum --strict -c - <<'HASHES'
-          127a9941ee9b9a74b1ac504f5a21d1d974fda0b33ed73d2c167a3aecc7abe63d  x64/difiro-gui.exe
-          012743806ed6b54fd1b5fcf751f1d35aa96fec2a67e5c3a8a098b572a1aa4b06  x64/difiro.exe
-          d398e1266676d4be3e2af129e6d38c431cf26b5e9e85c9fe4d54443d55afd492  x86/difiro-gui.exe
-          db49d1cd78718e617262910427dc33b8aad85ec213cd6d45a83b5d3f856609a0  x86/difiro.exe
+          49696554f27e4af36c3a5a3fc8df0aca1f8dbf226016754b86ceaac38622658d  x64/difiro-gui.exe
+          8350f6cc3fb2a6b0e9690ae205c57fd41e8d0fc04fc02cd2cf0f2317e19e9220  x64/difiro.exe
+          d5dec69c1480f50be548b08d96ce3da9ba08fb2109d6236e54f43bcf54f144f7  x86/difiro-gui.exe
+          24945a8c676822d8d00f616ce5dba05efda68573f5ee5aafd0b134b4a66a830b  x86/difiro.exe
           HASHES
           cd ..
           curl -fsSL --retry 2 -o jsign.jar https://github.com/ebourg/jsign/releases/download/7.6/jsign-7.6.jar
@@ -88,7 +88,7 @@ jobs:
         if: inputs.mode == 'sign'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: lab375-signed
+          name: v100-signed
           path: programs/
           retention-days: 1
           if-no-files-found: error
