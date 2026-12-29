@@ -1,0 +1,44 @@
+{
+  "schema": "difiro.collection-categories/1",
+  "revision": 7,
+  "default": "incident",
+  "profiles": [
+    {
+      "id": "quick",
+      "title": "Quick triage",
+      "about": "System state, Prefetch and Security + System event logs",
+      "event_scope": "Security + System",
+      "add": ["system", "time", "processes", "connections", "services", "accounts", "domain", "autostart", "events", "prefetch"]
+    },
+    {
+      "id": "incident",
+      "title": "Incident response",
+      "about": "Registry, traces, browsers and event logs with their original files",
+      "event_scope": "Registered channels",
+      "originals": true,
+      "extends": "quick",
+      "add": [
+        "directory", "directoryevents", "registry", "rules", "powershell", "amcache", "srum", "lnk",
+        "jumplists", "shellbags", "usb", "browsers", "extensions", "mail", "addins", "cloud",
+        "credentials", "hyperv", "wsl", "virtualbox"
+      ]
+    },
+    {
+      "id": "full",
+      "title": "Full examination",
+      "about": "Memory, YARA and metadata on fixed drives, NTFS, VSS, signatures and timeline",
+      "planned": ["RAM (driver required)", "hiberfil.sys", "pagefile.sys"],
+      "extends": "incident",
+      "event_scope": "Registered channels",
+      "add": ["files", "mft", "usn", "logfile", "shadow", "deleted", "memorycheck", "yaramemory", "filemeta", "yara", "rulesets", "carved", "vdisks", "timeline"]
+    }
+  ],
+  "administrator": [
+    "events", "directoryevents", "rules", "prefetch", "amcache", "srum", "mft", "usn", "logfile", "shadow", "deleted", "carved"
+  ],
+  "more_as_administrator": [
+    "accounts", "domain", "directory", "processes", "connections", "services", "autostart", "registry", "powershell",
+    "lnk", "jumplists", "shellbags", "usb", "browsers", "extensions", "mail", "addins", "cloud",
+    "hyperv", "wsl", "virtualbox", "files", "memorycheck", "yaramemory", "yara", "filemeta", "vdisks"
+  ]
+}

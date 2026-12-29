@@ -1,0 +1,15 @@
+difiro.virt-scope/1	1
+feature	wsl
+feature	hyper-v
+feature	shared-virtualization
+feature	sandbox
+program	workstation
+program	player
+program	virtualbox
+program	qemu
+service	hyper-v
+process	qemu
+guest	vmware-tools
+guest	virtualbox-additions
+client	vsphere
+client	proxmox

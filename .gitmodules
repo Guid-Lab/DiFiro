@@ -1,0 +1,3 @@
+[submodule "rules/yara"]
+	path = rules/yara
+	url = https://github.com/Guid-Lab/difiro-rules.git

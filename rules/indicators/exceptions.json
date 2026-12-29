@@ -1,0 +1,16 @@
+{
+  "schema": "difiro.indicator-exceptions/1",
+  "id": "lab-exceptions",
+  "version": "1.0.0",
+  "license_source": "Synthetic DiFiro sample under the terms of the project code.",
+  "rules_sha256": "f08da1d9cba5e00d918c0c233d813c6726cef2f8efd2af410e955454daa08ff2",
+  "exceptions": [
+    {
+      "rule_id": "lab-text",
+      "copy_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "reason": "Known laboratory sample",
+      "from_unix": 1767225600,
+      "until_unix": 1798761600
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "difiro.ev-rules/1",
+  "name": "difiro-ev-wzorcowe",
+  "version": "2026.12.23-1",
+  "description": "Editable DiFiro reference rule set for Windows event logs. The rules were written for DiFiro from the Sigma specification (public domain); no SigmaHQ rules were copied. A match is an indicator to verify; ATT&CK identifiers mark a trace, not a detection. Raise version after every change.",
+  "rules": [
+    {
+      "id": "DFR-EV-0001",
+      "title": "Local account created (not a computer account)",
+      "level": "medium",
+      "status": "experimental",
+      "attack": ["T1136.001"],
+      "logsource": {"product": "windows", "service": "security", "provider": "Microsoft-Windows-Security-Auditing"},
+      "detection": {
+        "selection": {"EventID": 4720},
+        "_machine_account": {"TargetUserName|endswith": "$"},
+        "condition": "selection and not _machine_account"
+      }
+    },
+    {
+      "id": "DFR-EV-0002",
+      "title": "Member added to the local Administrators group",
+      "level": "high",
+      "status": "experimental",
+      "attack": ["T1098.007"],
+      "logsource": {"product": "windows", "service": "security", "provider": "Microsoft-Windows-Security-Auditing"},
+      "detection": {
+        "selection": {"EventID": 4732, "TargetSid": "S-1-5-32-544"},
+        "condition": "selection"
+      }
+    },
+    {
+      "id": "DFR-EV-0003",
+      "title": "Account password reset",
+      "level": "low",
+      "status": "experimental",
+      "attack": ["T1098"],
+      "logsource": {"product": "windows", "service": "security", "provider": "Microsoft-Windows-Security-Auditing"},
+      "detection": {
+        "selection": {"EventID": 4724},
+        "condition": "selection"
+      }
+    },
+    {
+      "id": "DFR-EV-0004",
+      "title": "Security log cleared",
+      "level": "high",
+      "status": "experimental",
+      "attack": ["T1070.001"],
+      "logsource": {"product": "windows", "service": "security"},
+      "detection": {
+        "selection": {"EventID": 1102, "Provider_Name": "Microsoft-Windows-Eventlog"},
+        "condition": "selection"
+      }
+    },
+    {
+      "id": "DFR-EV-0005",
+      "title": "Log cleared (System channel)",
+      "level": "high",
+      "status": "experimental",
+      "attack": ["T1070.001"],
+      "logsource": {"product": "windows", "service": "system", "provider": "Microsoft-Windows-Eventlog"},
+      "detection": {
+        "selection": {"EventID": 104},
+        "condition": "selection"
+      }
+    },
+    {
+      "id": "DFR-EV-0006",
+      "title": "Service installed",
+      "level": "medium",
+      "status": "experimental",
+      "attack": ["T1543.003"],
+      "logsource": {"product": "windows", "service": "system", "provider": "Service Control Manager"},
+      "detection": {
+        "selection": {"EventID": 7045},
+        "condition": "selection"
+      }
+    },
+    {
+      "id": "DFR-EV-0007",
+      "title": "PowerShell script block with encoding or download",
+      "level": "medium",
+      "status": "experimental",
+      "attack": ["T1059.001", "T1027"],
+      "logsource": {"product": "windows", "service": "powershell"},
+      "detection": {
+        "selection": {"EventID": 4104},
+        "keywords_encoding": {"ScriptBlockText|contains": ["FromBase64String", "-EncodedCommand", "-enc "]},
+        "keywords_download": {"ScriptBlockText|contains": ["DownloadString", "DownloadFile", "Invoke-WebRequest"]},
+        "condition": "selection and 1 of keywords_*"
+      }
+    }
+  ]
+}

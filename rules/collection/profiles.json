@@ -1,0 +1,27 @@
+{
+  "schema": "difiro.collection-profile/1",
+  "revision": 1,
+  "default": "incident",
+  "profiles": [
+    {
+      "id": "quick",
+      "add": [
+        "system", "clock", "timezone", "processes", "connections",
+        "services", "autorun", "prefetch", "evtx_security", "evtx_system"
+      ]
+    },
+    {
+      "id": "incident",
+      "extends": "quick",
+      "add": [
+        "registry_system", "registry_profiles", "evtx_other", "powershell",
+        "amcache", "srum", "lnk", "jump_lists", "usb", "browser_history"
+      ]
+    },
+    {
+      "id": "full",
+      "extends": "incident",
+      "add": ["mft", "usn", "logfile", "ram", "vss", "hiberfil", "pagefile"]
+    }
+  ]
+}

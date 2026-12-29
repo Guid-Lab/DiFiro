@@ -1,0 +1,11 @@
+difiro.virt-worker-scope/1	2
+start
+restore
+pause
+resume
+save
+stop
+guest_stop
+guest_restart
+reset
+guest_reset

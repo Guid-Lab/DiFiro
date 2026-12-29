@@ -1,0 +1,24 @@
+{
+  "schema": "difiro.cred-rules/1",
+  "id": "difiro-cred",
+  "version": "1.0.1",
+  "license_source": "DiFiro, rules written for this project; name patterns from Microsoft documentation (cmdkey, wincred.h)",
+  "rules": [
+    {
+      "id": "rdp-saved",
+      "description": "Saved Remote Desktop credential (TERMSRV target)",
+      "target": "*TERMSRV/*"
+    },
+    {
+      "id": "domain-password",
+      "description": "Saved domain password for another computer",
+      "target": "*",
+      "kinds": [2, 4]
+    },
+    {
+      "id": "git-host",
+      "description": "Saved access to a Git server",
+      "target": "*git:http*"
+    }
+  ]
+}

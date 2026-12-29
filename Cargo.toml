@@ -1,0 +1,48 @@
+[package]
+name = "difiro"
+version = "0.1.0-lab.375"
+edition = "2024"
+license = "MIT"
+publish = false
+default-run = "difiro"
+
+[features]
+# The native GUI tests open the HH screen on the synthetic HH-06 corpus, so
+# the GUI build carries the corpus writer. No program calls it.
+windows-gui = ["lab-corpus"]
+# Synthetic memory models and the HH-06 corpus, for tests and trial media.
+lab-corpus = []
+
+[[bin]]
+name = "difiro-gui"
+path = "src/bin/difiro-gui/main.rs"
+required-features = ["windows-gui"]
+
+[dependencies]
+difiro-disk-space = { path = "disk-space" }
+sha2 = "=0.10.9"
+quick-xml = { version = "=0.41.0", default-features = false }
+# RFC 9562 UUIDv5 labels only. Evidence digests always use SHA-256.
+sha1 = "=0.10.6"
+# YARA rules without the C library. The cuckoo and memory modules stay out.
+boreal = { version = "=1.4.0", default-features = false, features = ["hash", "object", "authenticode"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.151", features = ["raw_value"] }
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[workspace]
+members = ["disk-space"]
+
+# Host checks only. Full debug info pushed the unit test binary past the
+# 128 MiB program limit (storage::program_hash) at lab.174; line tables
+# keep backtraces. Release builds for Windows are unchanged.
+[profile.dev]
+debug = "line-tables-only"
+# Keeps the unoptimized test program below the size limit of a session.
+strip = "debuginfo"
+
+# No symbol table: compiler-made names in it depend on the build directory, so
+# two builds of the same code would differ. Panic messages keep file and line.
+[profile.release]
+strip = "symbols"

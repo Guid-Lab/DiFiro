@@ -1,0 +1,31 @@
+{
+  "schema": "difiro.ps-redact-set/1",
+  "name": "difiro-ps-redakcja",
+  "version": "2026.12.23-1",
+  "description": "Redaction of displayed PowerShell commands (PS-05). A PSReadLine history command, or a logical line of a 4104 script block (lines joined by a trailing backtick), whose text contains any word of a rule in any letter case, is replaced in the preview, the JSON result and the log by a marker with the rule identifier; its SHA-256 is also left out. The source material stays unchanged, and the line and byte range points to the place in the copy.",
+  "sources": [
+    {
+      "id": "psreadline-sensitive",
+      "title": "PowerShell/PSReadLine, PSReadLine/History.cs (s_sensitivePattern, GetDefaultAddToHistoryOption)",
+      "url": "https://github.com/PowerShell/PSReadLine/blob/d2e770f93b7a53d8660a6402eb29d1ae1c35e767/PSReadLine/History.cs",
+      "revision": "d2e770f93b7a53d8660a6402eb29d1ae1c35e767",
+      "license": "BSD-2-Clause",
+      "read": "2026-12-19",
+      "use": "Only the list of pattern words as a fact (password|asplaintext|token|apikey|secret, case-insensitive); no code was copied."
+    }
+  ],
+  "rules": [
+    {
+      "id": "psreadline-wrazliwe",
+      "source": "psreadline-sensitive",
+      "description": "Words that make PSReadLine leave a command out of the history file by default.",
+      "words": ["password", "asplaintext", "token", "apikey", "secret"]
+    },
+    {
+      "id": "difiro-dodatkowe",
+      "source": "",
+      "description": "Common names of parameters and variables with secrets, outside the PSReadLine pattern.",
+      "words": ["passwd", "api_key", "api-key", "privatekey", "private_key", "connectionstring", "bearer"]
+    }
+  ]
+}

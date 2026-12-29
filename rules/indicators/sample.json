@@ -1,0 +1,12 @@
+{
+  "schema": "difiro.indicators/1",
+  "id": "difiro-lab",
+  "version": "1.0.0",
+  "license_source": "Synthetic DiFiro sample. No external data. Same terms as the project code.",
+  "threshold": 60,
+  "rules": [
+    {"id":"lab-name","kind":"name","value":"próbka.txt","weight":20},
+    {"id":"lab-text","kind":"text","value":"abc","weight":40},
+    {"id":"lab-digest","kind":"sha256","value":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","weight":60}
+  ]
+}
