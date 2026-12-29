@@ -34,7 +34,7 @@ jobs:
           curl -fsSL --retry 3 https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.4/LLVM-23.1.4-Linux-X64.tar.zst -o llvm.tar.zst
           echo 'efdd1dbd089b99bfcfcde7b8eb1236163f2e88df5a981cca4f783ec9cb5e0378  llvm.tar.zst' | sha256sum -c -
           mkdir llvm
-          tar --zstd -xf llvm.tar.zst --strip-components=1 -C llvm --wildcards '*/bin/lld' '*/bin/llvm-objcopy' '*/bin/llvm-ar'
+          zstd -dc --long=30 llvm.tar.zst | tar -xf - --strip-components=1 -C llvm --wildcards --no-wildcards-match-slash '*/bin/lld' '*/bin/llvm-objcopy' '*/bin/llvm-ar'
           ln -sf lld llvm/bin/ld.lld
           ln -sf llvm-ar llvm/bin/llvm-dlltool
           export PATH="$RUNNER_TEMP/llvm/bin:$PATH"
